@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOVE2D Runner</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #1a1a2e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    #game-container {
+      position: relative;
+    }
+    canvas {
+      border: 2px solid #444;
+      box-shadow: 0 0 20px #000;
+    }
+    #instructions {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="instructions">Press SPACE or UP to jump</div>
+    <canvas id="love-canvas" width="800" height="600"></canvas>
+  </div>
+
+  <script src="love.js"></script>
+  <script>
+    window.addEventListener('load', function() {
+      var canvas = document.getElementById('love-canvas');
+
+      if (typeof LOVE !== 'undefined') {
+        LOVE.init({
+          canvas: canvas,
+          arguments: ['game.love'],
+          fallback: false
+        });
+      } else {
+        console.error('LOVE library not found');
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === ' ' || e.key === 'ArrowUp') {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>

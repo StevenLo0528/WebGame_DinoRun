@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOVE2D Runner - Local Test</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #1a1a2e;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+    h1 {
+      text-align: center;
+    }
+    .instructions {
+      background: #2a2a3e;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 600px;
+      border-radius: 8px;
+    }
+    .code {
+      background: #111;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <h1>LOVE2D Runner - Local Testing</h1>
+
+  <div class="instructions">
+    <h2>How to Run</h2>
+    <p>This game requires the <strong>LOVE2D</strong> desktop application to run locally.</p>
+
+    <h3>Option 1: Desktop (Recommended)</h3>
+    <div class="code">
+      1. Download LOVE2D: https://love2d.org/<br>
+      2. Install LOVE2D<br>
+      3. From this project's root folder, run: love .
+    </div>
+
+    <h3>Option 2: Web Version</h3>
+    <div class="code">
+      1. Run the build script:<br>
+         Windows: build.bat<br>
+         Linux/Mac: bash build.sh<br>
+      2. Open build/web/index.html<br>
+      3. Or: npx serve build/web
+    </div>
+
+    <h2>Controls</h2>
+    <p><strong>SPACE</strong> or <strong>UP</strong> - Jump</p>
+  </div>
+
+  <div class="instructions">
+    <h2>Project Structure</h2>
+    <ul>
+      <li><code>main.lua</code> - Game bootstrap</li>
+      <li><code>conf.lua</code> - LOVE2D configuration</li>
+      <li><code>src/systems/</code> - Game systems</li>
+      <li><code>src/data/</code> - Game data & assets</li>
+      <li><code>assets/raw/</code> - Game sprites</li>
+    </ul>
+  </div>
+</body>
+</html>
