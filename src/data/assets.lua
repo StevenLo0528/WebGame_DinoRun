@@ -1,8 +1,10 @@
 -- src/data/assets.lua
 -- Asset name -> file path / frame info mapping.
--- Frame sizes were verified with image:getWidth()/getHeight(), not assumed:
--- Pink_Monster_Idle_4.png = 128x32 -> 4 frames of 32x32; same 32x32 frame size
--- holds across Pink/Owlet/Dude monster animation sheets.
+-- This file only knows paths and frame *counts* (parsed from the filename
+-- suffix, e.g. "_Idle_4" -> 4 frames). It deliberately does NOT hardcode
+-- frame pixel dimensions: actual frame_width/frame_height are measured at
+-- runtime in RenderSystem.load_assets() via image:getWidth()/getHeight()
+-- after the sheet is loaded, since data files don't do image I/O.
 
 local heroes = { "Pink_Monster", "Owlet_Monster", "Dude_Monster" }
 local hero_dirs = {
@@ -11,19 +13,20 @@ local hero_dirs = {
   Dude_Monster = "3 Dude_Monster",
 }
 
--- animation name -> (suffix in filename, frame count, frame time)
+-- animation name -> (suffix in filename, frame time). Frame count is parsed
+-- from the trailing number in `suffix` (e.g. "Run_6" -> 6 frames).
 local hero_animations = {
-  idle = { suffix = "Idle_4", frames = 4, time = 0.2 },
-  run = { suffix = "Run_6", frames = 6, time = 0.1 },
-  walk = { suffix = "Walk_6", frames = 6, time = 0.12 },
-  jump = { suffix = "Jump_8", frames = 8, time = 0.1 },
-  climb = { suffix = "Climb_4", frames = 4, time = 0.15 },
-  hurt = { suffix = "Hurt_4", frames = 4, time = 0.15 },
-  death = { suffix = "Death_8", frames = 8, time = 0.12 },
-  attack1 = { suffix = "Attack1_4", frames = 4, time = 0.1 },
-  attack2 = { suffix = "Attack2_6", frames = 6, time = 0.1 },
-  push = { suffix = "Push_6", frames = 6, time = 0.12 },
-  throw = { suffix = "Throw_4", frames = 4, time = 0.1 },
+  idle = { suffix = "Idle_4", time = 0.2 },
+  run = { suffix = "Run_6", time = 0.1 },
+  walk = { suffix = "Walk_6", time = 0.12 },
+  jump = { suffix = "Jump_8", time = 0.1 },
+  climb = { suffix = "Climb_4", time = 0.15 },
+  hurt = { suffix = "Hurt_4", time = 0.15 },
+  death = { suffix = "Death_8", time = 0.12 },
+  attack1 = { suffix = "Attack1_4", time = 0.1 },
+  attack2 = { suffix = "Attack2_6", time = 0.1 },
+  push = { suffix = "Push_6", time = 0.12 },
+  throw = { suffix = "Throw_4", time = 0.1 },
 }
 
 local M = {}
@@ -31,14 +34,13 @@ local M = {}
 for _, hero in ipairs(heroes) do
   local dir = hero_dirs[hero]
   for anim_name, info in pairs(hero_animations) do
+    local frame_count = tonumber(info.suffix:match("_(%d+)$"))
     local frames = {}
-    for i = 1, info.frames do frames[i] = i end
+    for i = 1, frame_count do frames[i] = i end
 
     M[string.lower(hero) .. "_" .. anim_name] = {
       path = string.format("assets/raw/tiny-hero/%s/%s_%s.png", dir, hero, info.suffix),
-      frame_width = 32,
-      frame_height = 32,
-      frame_count = info.frames,
+      frame_count = frame_count,
       animations = {
         [anim_name] = { frames = frames, time = info.time },
       },
@@ -141,6 +143,12 @@ M.sounds = {
   gameover = { path = "assets/raw/audio/gameover.mp3" },
   start = { path = "assets/raw/audio/start.mp3" },
   bgm = { path = "assets/raw/audio/bgm.wav" },
+}
+
+-- UI font: LOVE's built-in default font has no CJK glyphs, so all on-screen
+-- Traditional Chinese text needs this font loaded explicitly.
+M.ui_font = {
+  path = "assets/raw/fonts/kaiu.ttf",
 }
 
 return M

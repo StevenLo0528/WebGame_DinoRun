@@ -17,7 +17,7 @@ function Player.new(x, y)
   self.on_ground = true
   self.dead = false
   self.death_finished = false
-  self.character = player_data.default_character
+  self.character = Game.selected_character or player_data.default_character
   self.animation = "run"
   self.current_frame = 1
   self.frame_timer = 0
@@ -92,15 +92,11 @@ end
 function Player:draw()
   local sprite_key = self.character .. "_" .. self.animation
   local sprite = Game.sprites[sprite_key]
+  local quads = Game.quads[sprite_key]
 
-  if sprite then
+  if sprite and quads then
     local anim = player_data.characters[self.character][self.animation]
-    local frame_index = anim.frames[self.current_frame] - 1
-    local quad = love.graphics.newQuad(
-      frame_index * anim.frame_width, 0,
-      anim.frame_width, anim.frame_height,
-      sprite:getWidth(), sprite:getHeight()
-    )
+    local quad = quads[anim.frames[self.current_frame]]
     local scale_x = game.player_width / anim.frame_width
     local scale_y = game.player_height / anim.frame_height
     love.graphics.draw(sprite, quad, self.x, self.y, 0, scale_x, scale_y)

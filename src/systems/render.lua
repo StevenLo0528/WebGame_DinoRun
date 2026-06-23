@@ -8,7 +8,11 @@ local ObstacleSystem = require("src.systems.obstacles")
 local RenderSystem = {}
 
 function RenderSystem.init()
-  love.graphics.setFont(love.graphics.newFont(game.font_size))
+  if Game.fonts and Game.fonts.ui then
+    love.graphics.setFont(Game.fonts.ui)
+  else
+    love.graphics.setFont(love.graphics.newFont(game.font_size))
+  end
   print("RenderSystem initialized")
 end
 
@@ -18,7 +22,7 @@ function RenderSystem.load_assets()
   print("Loading assets...")
 
   for char_name, char_data in pairs(player_data.characters) do
-    for anim_name, _ in pairs(char_data) do
+    for anim_name, anim in pairs(char_data) do
       local sprite_key = char_name .. "_" .. anim_name
       local asset = assets[sprite_key]
 
@@ -26,7 +30,25 @@ function RenderSystem.load_assets()
         local ok, img = pcall(love.graphics.newImage, asset.path)
         if ok then
           Game.sprites[sprite_key] = img
-          print("Loaded:", sprite_key, "from", asset.path)
+
+          -- Measure the real frame size from the loaded sheet instead of
+          -- assuming 32x32: each sheet is a horizontal strip of frame_count
+          -- equal-width frames, so frame_width = sheet width / frame_count.
+          anim.frame_width = img:getWidth() / anim.frame_count
+          anim.frame_height = img:getHeight()
+
+          local quads = {}
+          for i = 1, anim.frame_count do
+            quads[i] = love.graphics.newQuad(
+              (i - 1) * anim.frame_width, 0,
+              anim.frame_width, anim.frame_height,
+              img:getWidth(), img:getHeight()
+            )
+          end
+          Game.quads[sprite_key] = quads
+
+          print("Loaded:", sprite_key, "from", asset.path,
+            string.format("(%dx%d frame)", anim.frame_width, anim.frame_height))
         else
           print("Failed to load:", sprite_key, "from", asset.path)
         end
@@ -88,6 +110,15 @@ function RenderSystem.load_assets()
         print("Failed to load:", tuft.type, "from", grass_asset.path)
       end
     end
+  end
+
+  Game.fonts = Game.fonts or {}
+  local font_ok, font = pcall(love.graphics.newFont, assets.ui_font.path, game.font_size)
+  if font_ok then
+    Game.fonts.ui = font
+    print("Loaded:", "ui_font", "from", assets.ui_font.path)
+  else
+    print("Failed to load:", "ui_font", "from", assets.ui_font.path)
   end
 
   print("Asset loading complete.")

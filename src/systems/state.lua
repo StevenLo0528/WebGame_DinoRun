@@ -14,11 +14,10 @@ function StateSystem.update(dt)
 end
 
 function StateSystem.draw()
-  if Game.state == "start" then
-    love.graphics.printf("Press SPACE to start", 0, 240, 800, "center")
-  elseif Game.state == "gameover" then
-    love.graphics.printf("GAME OVER", 0, 200, 800, "center")
-    love.graphics.printf("Press SPACE to restart", 0, 240, 800, "center")
+  if Game.state == "gameover" then
+    love.graphics.printf("遊戲結束", 0, 200, 800, "center")
+    love.graphics.printf("按 Enter / Space / 滑鼠左鍵 重新開始", 0, 240, 800, "center")
+    love.graphics.printf("按 Esc 回到角色選單", 0, 275, 800, "center")
   end
 end
 
